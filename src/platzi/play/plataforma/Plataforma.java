@@ -2,72 +2,96 @@ package platzi.play.plataforma;
 
 import platzi.play.contenido.Genero;
 import platzi.play.contenido.Pelicula;
+import platzi.play.contenido.ResumenContenido;
+import platzi.play.excepcion.PeliculaExistenteException;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Stream;
+import java.util.*;
+
+import static java.util.stream.Collectors.toList;
 
 public class Plataforma {
     private String nombre;
     private List<Pelicula> contenido;
-
+    private Map<Pelicula, Integer> visualizaciones;
 
     public Plataforma(String nombre) {
         this.nombre = nombre;
         this.contenido = new ArrayList<>();
+        this.visualizaciones = new HashMap<>();
     }
 
-    public void agregar(Pelicula elemento){
+    // MÉTODO ARREGLADO
+    public void agregar(Pelicula elemento) {
+        Pelicula existente = this.buscarPorTitulo(elemento.getTitulo());
+
+        // Si ya existe, lanzo la excepción
+        if (existente != null) {
+            throw new PeliculaExistenteException(elemento.getTitulo());
+        }
+
+        // Si no existe, entonces la agrego
         this.contenido.add(elemento);
+
     }
 
+    public void reproducir(Pelicula contenido) {
+        int conteoActual = visualizaciones.getOrDefault(contenido, 0);
+        System.out.println(contenido.getTitulo() + "ha sido reproducido" + conteoActual + "veces.");
 
-    public List<String> getTitulo(){
-         return contenido.stream()
-                 .map(Pelicula::getTitulo)
-                 .toList();
+        this.contarVisualizacion(contenido);
+        contenido.reproducir();
     }
 
+    private void contarVisualizacion(Pelicula contenido) {
+        int conteoActual = visualizaciones.getOrDefault(contenido, 0);
+        visualizaciones.put(contenido, conteoActual + 1);
+    }
 
-    public void eliminar(Pelicula elemento){
+    public List<String> getTitulo() {
+        return contenido.stream()
+                .map(Pelicula::getTitulo)
+                .toList();
+    }
+
+    public List<ResumenContenido> getResumenes() {
+        return contenido.stream()
+                .map(c -> new ResumenContenido(c.getTitulo(), c.getDuracion(), c.getGenero()))
+                .toList();
+    }
+
+    public void eliminar(Pelicula elemento) {
         this.contenido.remove(elemento);
     }
 
-    public Pelicula buscarPorTitulo(String titulo){
-       return contenido.stream()
+    public Pelicula buscarPorTitulo(String titulo) {
+        return contenido.stream()
                 .filter(contenido -> contenido.getTitulo().equalsIgnoreCase(titulo))
                 .findFirst()
                 .orElse(null);
-
     }
 
-    public List<Pelicula> buscarPorGenero(Genero genero){
+    public List<Pelicula> buscarPorGenero(Genero genero) {
         return contenido.stream()
                 .filter(contenido -> contenido.getGenero().equals(genero))
                 .toList();
     }
 
-    public List<Pelicula> getPopulares(int cantidad){
+    public List<Pelicula> getPopulares(int cantidad) {
         return contenido.stream()
                 .sorted(Comparator.comparingDouble(Pelicula::getCalificacion).reversed())
                 .limit(cantidad)
                 .toList();
     }
 
-
     public int getDuraciontotal() {
         return contenido.stream()
                 .mapToInt(Pelicula::getDuracion)
                 .sum();
-
-
     }
 
     public String getNombre() {
         return nombre;
     }
-
 
     public List<Pelicula> getContenido() {
         return contenido;

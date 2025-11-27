@@ -2,6 +2,8 @@ package platzi.play;
 
 import platzi.play.contenido.Genero;
 import platzi.play.contenido.Pelicula;
+import platzi.play.contenido.ResumenContenido;
+import platzi.play.excepcion.PeliculaExistenteException;
 import platzi.play.plataforma.Plataforma;
 import platzi.play.plataforma.Usuario;
 import platzi.play.util.ScannerUtils;
@@ -18,6 +20,7 @@ public class Main {
     public static final int BUSCAR_POR_TITULO = 3;
     public static final int BUSCAR_POR_GENERO = 4;
     public static final int VER_POPULARES = 5;
+    public static final int REPRODUCIR = 6;
     public static final int ELIMINAR = 8;
     public static final int SALIR = 9;
 
@@ -41,6 +44,7 @@ public class Main {
                     3. Buscar por titulo
                     4. Buscar por genero
                     5. Ver populares
+                    6. Reproducir
                     8. Eliminar
                     9. Salir
                     """);
@@ -54,12 +58,16 @@ public class Main {
                     int duracion = ScannerUtils.capturarNumero("Duracion del contenido");
                     double calificacion = ScannerUtils.capturarDecimal("Calificacion del contenido");
 
-                    plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                    try {
+                        plataforma.agregar(new Pelicula(nombre, duracion, genero, calificacion));
+                    } catch (PeliculaExistenteException e) {
+                        System.out.println(e.getMessage());
+                    }
                 }
 
                 case MOSTRAR -> {
-                    List<String> titulos = plataforma.getTitulo();
-                    titulos.forEach(System.out::println);
+                    List<ResumenContenido> contenidosResumidos= plataforma.getResumenes();
+                    contenidosResumidos.forEach(resumen ->  System.out.println(resumen.toString()));
                 }
                 case BUSCAR_POR_TITULO -> {
                     String nombreBuscados = ScannerUtils.capturarTexto("Cual es el contenido");
@@ -87,6 +95,17 @@ public class Main {
                     contenidoPopulares.forEach(contenido -> System.out.println(contenido.obtenerFichaTecnica() + "\n"));
                 }
 
+                case REPRODUCIR -> {
+                    String nombre =  ScannerUtils.capturarTexto("Nombre del contenido a reproducir");
+                    Pelicula contenido = plataforma.buscarPorTitulo(nombre);
+
+                    if (contenido != null) {
+                        plataforma.reproducir(contenido);
+
+                    }else  {
+                        System.out.println(nombre + "no existe.");
+                    }
+                }
 
 
                 case ELIMINAR -> {
